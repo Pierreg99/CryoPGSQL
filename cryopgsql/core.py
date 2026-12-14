@@ -34,6 +34,8 @@ def query(conn, sql, params=(), *, limit=100, seconds=2.0):
     if not isinstance(sql, str) or not sql.strip() or len(sql.encode()) > 16000:
         raise ValueError("SQL must be nonempty and <=16KB")
     deadline = time.monotonic() + seconds
+    # Reset our previous authorizer for trusted connection setup only.
+    conn.set_authorizer(None)
     conn.execute("PRAGMA query_only=ON")
     conn.execute("PRAGMA trusted_schema=OFF")
     if hasattr(conn, "setlimit"):
