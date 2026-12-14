@@ -1,0 +1,19 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "cryopgsql"
+version = "0.1.0"
+description = "Local-first SQL engineering lab"
+requires-python = ">=3.10"
+dependencies = []
+
+[project.scripts]
+cryopgsql = "cryopgsql.cli:main"
+
+[tool.setuptools.packages.find]
+include = ["cryopgsql*"]
+
+[tool.setuptools.package-data]
+cryopgsql = ["static/*"]
