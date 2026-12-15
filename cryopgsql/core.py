@@ -19,6 +19,15 @@ def readonly_authorizer(action, a, b, db, trigger):
         return sqlite3.SQLITE_OK
     return sqlite3.SQLITE_DENY
 
+def setup_authorizer(action, a, b, db, trigger):
+    # Python 3.10 does not reliably disable the callback with None.
+    # Authorize only the two fixed internal settings during setup.
+    if action == sqlite3.SQLITE_PRAGMA and (
+        (a or "").lower(), (b or "").lower()
+    ) in {("query_only", "on"), ("trusted_schema", "off")}:
+        return sqlite3.SQLITE_OK
+    return sqlite3.SQLITE_DENY
+
 def demo():
     conn = sqlite3.connect(":memory:")
     conn.executescript("CREATE TABLE projects(id INTEGER PRIMARY KEY, name TEXT NOT NULL, status TEXT NOT NULL); INSERT INTO projects VALUES(1,'CryoPGSQL','active'),(2,'CryoPG-Katalog','active'),(3,'CryoPG-Routines','planned');")
@@ -34,13 +43,15 @@ def query(conn, sql, params=(), *, limit=100, seconds=2.0):
     if not isinstance(sql, str) or not sql.strip() or len(sql.encode()) > 16000:
         raise ValueError("SQL must be nonempty and <=16KB")
     deadline = time.monotonic() + seconds
-    # Reset our previous authorizer for trusted connection setup only.
-    conn.set_authorizer(None)
-    conn.execute("PRAGMA query_only=ON")
-    conn.execute("PRAGMA trusted_schema=OFF")
-    if hasattr(conn, "setlimit"):
-        conn.setlimit(sqlite3.SQLITE_LIMIT_LENGTH, 65536)
-    conn.set_authorizer(readonly_authorizer)
+    conn.set_authorizer(setup_authorizer)
+    try:
+        conn.execute("PRAGMA query_only=ON")
+        conn.execute("PRAGMA trusted_schema=OFF")
+        if hasattr(conn, "setlimit"):
+            conn.setlimit(sqlite3.SQLITE_LIMIT_LENGTH, 65536)
+    finally:
+        # Even a setup failure must not leave the setup policy active.
+        conn.set_authorizer(readonly_authorizer)
     conn.set_progress_handler(lambda: int(time.monotonic() >= deadline), 500)
     try:
         cur = conn.execute(sql, params)
