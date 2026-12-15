@@ -6,6 +6,7 @@ from http.server import BaseHTTPRequestHandler, HTTPServer
 from importlib.resources import files
 from .core import demo, query
 from .agents import advise
+from .schema import inspect_schema
 
 ORIGIN = "http://127.0.0.1:8765"
 
@@ -24,6 +25,9 @@ class Handler(BaseHTTPRequestHandler):
     def do_GET(self):
         if not self.valid_host():
             return self.reply(403,b"{}")
+        if self.path == "/schema":
+            with closing(demo()) as conn:
+                return self.reply(200,json.dumps(inspect_schema(conn)).encode())
         assets = {"/":("index.html","text/html; charset=utf-8"),"/app.js":("app.js","text/javascript"),"/style.css":("style.css","text/css")}
         if self.path not in assets:
             return self.reply(404,b"{}")
