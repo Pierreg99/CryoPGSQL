@@ -5,10 +5,10 @@
 <a href="docs/masterclass.en.md"><img alt="Masterclass" src="https://img.shields.io/badge/Explore-Masterclass-6366f1"></a>
 <a href="docs/roadmap.md"><img alt="Roadmap" src="https://img.shields.io/badge/Roadmap-100_phases-0d9488"></a>
 <a href="docs/security.md"><img alt="Security" src="https://img.shields.io/badge/Security-Read_first-d97706"></a>
-<a href="https://github.com/Pierreg99/CryoPGSQL/actions"><img alt="CI runs" src="https://img.shields.io/badge/CI-View_runs-334155"></a>
+<a href="https://github.com/Pierreg99/SQL-OM/actions"><img alt="CI runs" src="https://img.shields.io/badge/CI-View_runs-334155"></a>
 </p>
 
-# CryoPGSQL
+# SQL-OM (CryoPGSQL)
 **Local-first SQL engineering lab · Experimental · Not production ready**
 
 [Quickstart](#quickstart) · [Deutsch](docs/README.de.md) · [English masterclass](docs/masterclass.en.md) · [Architecture](docs/architecture.md) · [Connectors](docs/connectors.md) · [Agent profiles](agents/README.md) · [Roadmap](docs/roadmap.md)
@@ -32,7 +32,7 @@ Open http://127.0.0.1:8765 for the local demo studio. The browser only queries a
 | Area | Foundation |
 |---|---|
 | SQL Core | SQLite execution, bound parameters, limits |
-| Engine | Independent in-memory SELECT subset |
+| Engine | Independent SELECT subset, joins, aggregates, indexes, experimental WAL SDK |
 | Studio | Local browser editor, result and plan |
 | Connectors | 15 driver registry entries, SQLite built in |
 | Data pipeline | CSV export foundation |
@@ -44,6 +44,8 @@ Open http://127.0.0.1:8765 for the local demo studio. The browser only queries a
 | SDK | Python package, connector factory, CLI |
 | Masterclass | Bilingual starter exercises |
 
+[Experimental storage and SQL reference](docs/wave-04.md)
+
 ## Installation
 [Platform scripts](install/) provision a Python virtual environment. They are not signed MSI, PKG, DEB, RPM or APK packages. See [release gates](docs/roadmap.md).
 
@@ -53,4 +55,4 @@ python -m unittest discover -s tests -v
 ```
 See GitHub Actions for actual outcomes. External drivers, native applications, signed installers and production security are not certified. Never put credentials in the repository. No automatic production deployment.
 
-[Report a bug](https://github.com/Pierreg99/CryoPGSQL/issues/new) · [Review changes](https://github.com/Pierreg99/CryoPGSQL/pulls)
+[Report a bug](https://github.com/Pierreg99/SQL-OM/issues/new) · [Review changes](https://github.com/Pierreg99/SQL-OM/pulls)
