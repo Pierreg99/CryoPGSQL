@@ -54,7 +54,11 @@ def query(conn, sql, params=(), *, limit=100, seconds=2.0):
         conn.set_authorizer(readonly_authorizer)
     conn.set_progress_handler(lambda: int(time.monotonic() >= deadline), 500)
     try:
-        cur = conn.execute(sql, params)
+        try:
+            cur = conn.execute(sql, params)
+        except sqlite3.Warning as exc:
+            # Python 3.10 reports multiple statements as Warning, not Error.
+            raise sqlite3.ProgrammingError(str(exc)) from exc
         if cur.description is None:
             raise ValueError("Expected a query")
         rows = cur.fetchmany(limit+1)

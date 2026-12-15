@@ -1,6 +1,6 @@
 # 100-phase roadmap / 100-Phasen-Roadmap
 
-FOUNDATION = source authored, not an acceptance claim; OPEN = unmet. Connector factories are not live integrations. Tests must be recorded for the exact revision. Work in dependency order, batches of at most 10, with no automatic merge.
+FOUNDATION = source authored, not an acceptance claim; PARTIAL = limited implementation, acceptance unmet; OPEN = untouched. Connector factories are not live integrations. Tests must be recorded for the exact revision. Work in dependency order, batches of at most 10, with no automatic merge.
 
 ## Repository and architecture
 
@@ -25,7 +25,7 @@ FOUNDATION = source authored, not an acceptance claim; OPEN = unmet. Connector f
 - 016 · FOUNDATION · Authorizer
 - 017 · FOUNDATION · Function allowlist
 - 018 · FOUNDATION · SQL parser subset
-- 019 · OPEN · General SQL AST
+- 019 · PARTIAL · General SQL AST
 - 020 · OPEN · Multi-dialect formatter
 
 ## Connectors
@@ -49,7 +49,7 @@ FOUNDATION = source authored, not an acceptance claim; OPEN = unmet. Connector f
 - 034 · FOUNDATION · Plan display
 - 035 · FOUNDATION · Responsive CSS
 - 036 · FOUNDATION · Keyboard focus
-- 037 · OPEN · Interactive schema introspection
+- 037 · FOUNDATION · Interactive schema introspection
 - 038 · OPEN · ER diagram editor
 - 039 · OPEN · Visual query builder
 - 040 · OPEN · Desktop/Android applications
@@ -62,10 +62,10 @@ FOUNDATION = source authored, not an acceptance claim; OPEN = unmet. Connector f
 - 044 · FOUNDATION · Projection parser
 - 045 · FOUNDATION · Parameterized equality
 - 046 · FOUNDATION · NULL comparison behavior
-- 047 · OPEN · Joins
-- 048 · OPEN · Indexes
+- 047 · FOUNDATION · Joins
+- 048 · FOUNDATION · Indexes
 - 049 · OPEN · Durability/WAL
-- 050 · OPEN · Transactions/concurrency
+- 050 · PARTIAL · Transactions/concurrency
 
 ## Security and operations
 
