@@ -1,7 +1,7 @@
 name: SQL engineering CI
 on:
   push:
-    branches: [main, 'astra/**']
+    branches: [main]
   pull_request:
 permissions:
   contents: read
@@ -19,6 +19,7 @@ jobs:
         with:
           python-version: ${{ matrix.python }}
       - run: python -m pip install .
+      - run: python -c "import sys, sqlite3; print(sys.version); print(sqlite3.sqlite_version)"
       - run: python -m unittest discover -s tests -v
       - run: cryopgsql drivers
       - run: cryopgsql query "SELECT count(*) FROM projects"
