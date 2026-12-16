@@ -1,0 +1,40 @@
+name: Stage reviewed package preview
+on:
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  stage:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: write
+      actions: read
+    steps:
+      - uses: actions/checkout@v4
+      - name: Verify completed CI and download exact archives
+        env:
+          GH_TOKEN: ${{ github.token }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          test "$GITHUB_REPOSITORY" = "Pierreg99/SQL-OM"
+          mkdir -p preview
+          gh api "repos/$GITHUB_REPOSITORY/actions/runs/49718957599" > preview-run.json
+          python -c 'import json; r=json.load(open("preview-run.json")); assert r["conclusion"]=="success" and r["head_sha"]=="15c589c75ed34296a02fabb586bf51bab666ddd8"'
+          python -c 'import json; [print(str(a["id"])+" "+a["name"]) for a in json.load(open("release/preview-wave10.json"))["archives"]]' | while read -r id name; do
+            gh api "repos/$GITHUB_REPOSITORY/actions/artifacts/$id/zip" > "preview/$name.zip"
+          done
+          python release/verify_preview.py preview release/preview-wave10.json
+      - name: Create unsigned draft prerelease only
+        env:
+          GH_TOKEN: ${{ github.token }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          tag=v0.1.0-wave10-preview
+          if gh release view "$tag" >/dev/null 2>&1; then
+            echo "Release already exists; refusing overwrite"
+            exit 1
+          fi
+          gh release create "$tag" preview/*.zip release/preview-wave10.json --draft --prerelease --target 15c589c75ed34296a02fabb586bf51bab666ddd8 --title "SQL-OM 0.1.0 Wave 10 unsigned preview" --notes "Verified CI run 49718957599. Test artifacts only, not a production release. Android debug signed; desktop packages unsigned. License decision and independent security audit pending. Do not publish without owner approval."

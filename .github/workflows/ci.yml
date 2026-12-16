@@ -109,6 +109,21 @@ jobs:
           cd "$stage"
           rpm2cpio "$rpmfile" | cpio -id --quiet
           PYTHONPATH="$stage/usr/lib/cryopgsql" python -m cryopgsql.cli query "SELECT count(*) FROM projects"
+      - name: RPM native installation on disposable Fedora container
+        if: matrix.os == 'ubuntu-latest' && matrix.python == '3.12'
+        shell: bash
+        run: |
+          set -euo pipefail
+          docker run --rm -v "$PWD/dist:/packages:ro" fedora:43 bash -ec '
+            dnf -y install /packages/cryopgsql-0.1.0-1.noarch.rpm
+            rpm -q cryopgsql
+            cd /tmp
+            /usr/bin/cryopgsql query "SELECT count(*) FROM projects"
+            echo RPM_SYSTEM_INSTALL_OK
+            dnf -y remove cryopgsql
+            test ! -e /usr/bin/cryopgsql
+            echo RPM_SYSTEM_REMOVE_OK
+          '
       - name: Live MariaDB native connector
         if: matrix.os == 'ubuntu-latest' && matrix.python == '3.12'
         shell: bash
@@ -237,7 +252,7 @@ jobs:
           python -c 'import importlib.metadata as m; print("\n".join(sorted({d.metadata["Name"]+"=="+d.version for d in m.distributions() if d.metadata["Name"] and d.metadata["Name"].lower()!="cryopgsql"})))' > evidence/python-audit-input.txt
           python -m venv "$RUNNER_TEMP/sqlom-audit"
           "$RUNNER_TEMP/sqlom-audit/bin/python" -m pip install -c requirements-ci.txt pip-audit==2.9.0
-          "$RUNNER_TEMP/sqlom-audit/bin/pip-audit" --disable-pip -r evidence/python-audit-input.txt --format json --output evidence/python-audit.json --timeout 15
+          "$RUNNER_TEMP/sqlom-audit/bin/pip-audit" --disable-pip --no-deps -r evidence/python-audit-input.txt --format json --output evidence/python-audit.json --timeout 15
       - name: Retain security audit results
         if: always() && matrix.os == 'ubuntu-latest' && matrix.python == '3.12'
         uses: actions/upload-artifact@v4
