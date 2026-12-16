@@ -12,3 +12,12 @@ Use the disposable demo database, not production data.
 8. Recovery: inspect tests/test_core.py; practice backup and migration rollback on disposable data.
 
 Further modules on joins, window functions, transactions, distributed databases, query planning, DB administration and vendor-specific labs are roadmap work.
+
+## Wave 05 — advanced exercises
+
+- CSV ingestion: create a disposable SQLite table with a UNIQUE text column; call import_csv with matching headers. Deliberately duplicate a value and check atomic rollback.
+- Benchmark: run `python -m cryopgsql.benchmark --rows 10000 --repeats 5`. Compare plans and timing samples; no speedup is guaranteed. Repeat with representative sizes.
+- Approval: use ApprovalQueue.propose, review and approve(confirmed=True) on a fresh demo connection. Verify a DELETE proposal is denied even after confirmation.
+- Plugin lifecycle: register a trusted Plugin with API version 1, invoke with a dict, unregister and inspect start/stop events. Never install arbitrary untrusted Python plugins.
+- Recovery: run the recovery drill in test_wave05.py; distinguish a synthetic torn tail from a real process crash.
+- Packaging: build the unsigned DEB on Debian/Ubuntu using install/build-deb.sh. Inspect it using dpkg-deb --info and extract into a disposable directory. This is not a signed release.

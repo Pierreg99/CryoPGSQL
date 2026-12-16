@@ -12,7 +12,7 @@ FOUNDATION = source authored, not an acceptance claim; PARTIAL = limited impleme
 - 006 · FOUNDATION · Dependency policy
 - 007 · FOUNDATION · Git ignore
 - 008 · FOUNDATION · Evidence ledger
-- 009 · OPEN · Contributor workflow
+- 009 · FOUNDATION · Contributor workflow
 - 010 · OPEN · Formal license decision
 
 ## SQL core
@@ -51,7 +51,7 @@ FOUNDATION = source authored, not an acceptance claim; PARTIAL = limited impleme
 - 036 · FOUNDATION · Keyboard focus
 - 037 · FOUNDATION · Interactive schema introspection
 - 038 · OPEN · ER diagram editor
-- 039 · OPEN · Visual query builder
+- 039 · PARTIAL · Visual query builder
 - 040 · OPEN · Desktop/Android applications
 
 ## Experimental engine
@@ -78,7 +78,7 @@ FOUNDATION = source authored, not an acceptance claim; PARTIAL = limited impleme
 - 057 · FOUNDATION · Backup integrity check
 - 058 · OPEN · Role-based remote authorization
 - 059 · OPEN · Remote TLS and secret vault
-- 060 · OPEN · Disaster recovery drills
+- 060 · PARTIAL · Disaster recovery drills
 
 ## Agents and performance
 
@@ -87,10 +87,10 @@ FOUNDATION = source authored, not an acceptance claim; PARTIAL = limited impleme
 - 063 · FOUNDATION · Sort hints
 - 064 · FOUNDATION · Deterministic advisor
 - 065 · FOUNDATION · Approval-required metadata
-- 066 · OPEN · Benchmark dataset
-- 067 · OPEN · Measured benchmark
+- 066 · FOUNDATION · Benchmark dataset
+- 067 · PARTIAL · Measured benchmark
 - 068 · OPEN · AI provider adapter
-- 069 · OPEN · Agent approval workflow
+- 069 · PARTIAL · Agent approval workflow
 - 070 · OPEN · Provider integration tests
 
 ## SDK and pipelines
@@ -101,8 +101,8 @@ FOUNDATION = source authored, not an acceptance claim; PARTIAL = limited impleme
 - 074 · FOUNDATION · CLI drivers
 - 075 · FOUNDATION · CSV export
 - 076 · FOUNDATION · CSV formula-prefix defense
-- 077 · OPEN · ETL import
-- 078 · OPEN · Plugin SDK lifecycle
+- 077 · FOUNDATION · ETL import
+- 078 · FOUNDATION · Plugin SDK lifecycle
 - 079 · OPEN · REST API with authentication
 - 080 · OPEN · Plugin marketplace
 
@@ -117,7 +117,7 @@ FOUNDATION = source authored, not an acceptance claim; PARTIAL = limited impleme
 - 087 · FOUNDATION · Connector guide
 - 088 · FOUNDATION · Security guide
 - 089 · FOUNDATION · Agent role contracts
-- 090 · OPEN · Advanced bilingual curricula
+- 090 · PARTIAL · Advanced bilingual curricula
 
 ## Verification and releases
 
@@ -128,6 +128,6 @@ FOUNDATION = source authored, not an acceptance claim; PARTIAL = limited impleme
 - 095 · FOUNDATION · CLI smoke checks
 - 096 · FOUNDATION · Linux/macOS install script
 - 097 · FOUNDATION · Windows install script
-- 098 · OPEN · Verified native MSI/PKG/DEB/RPM
+- 098 · PARTIAL · Verified native MSI/PKG/DEB/RPM
 - 099 · OPEN · Android/Web production builds
 - 100 · OPEN · Signed releases and final acceptance

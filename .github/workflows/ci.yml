@@ -23,3 +23,13 @@ jobs:
       - run: python -m unittest discover -s tests -v
       - run: cryopgsql drivers
       - run: cryopgsql query "SELECT count(*) FROM projects"
+      - run: python -m cryopgsql.benchmark --rows 1000 --repeats 2
+      - name: Build and smoke-test unsigned DEB (extracted)
+        if: matrix.os == 'ubuntu-latest' && matrix.python == '3.12'
+        shell: bash
+        run: |
+          sh install/build-deb.sh
+          dpkg-deb --info dist/cryopgsql_0.1.0-1_all.deb
+          dpkg-deb -x dist/cryopgsql_0.1.0-1_all.deb /tmp/cryopgsql-deb
+          cd /tmp
+          PYTHONPATH=/tmp/cryopgsql-deb/usr/lib/cryopgsql python -m cryopgsql.cli query "SELECT count(*) FROM projects"
