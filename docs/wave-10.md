@@ -11,3 +11,6 @@ PR #8 head 427089897fc2457d727988c3adbe2a67a14dbfb8; [run 49718492143](https://g
 - Four new unittest methods (64 defined total). All new-head tests NOT_RUN at authoring.
 - Roadmap 78 FOUNDATION / 21 PARTIAL / 1 OPEN (010 formal license); phase 100 partial only because evidence scaffolding exists, signed releases still unmet. No phase accepted solely from authored code.
 - No paid API or automatic merge. Existing matrix max-parallel 2 maintained.
+
+## Final baseline inspection
+Both remaining macOS jobs completed successfully. Job 153156029742 (3.10) ran 60 tests in 37.192 s; job 153156029616 (3.12) ran 60 tests in 36.890 s, both OK. All six individual logs verified: 360 successful Python test executions. macOS 3.12 pkgbuild, full extraction and CLI succeeded; PKG SHA256 b5977032f0b5bc0647a75a2b2e6c3527b1da024f28ad27a98a4b294c63156068. MSI/PKG extraction is not full system installation. Android remains the only confirmed failed job at the inspected baseline. New-head evidence still pending.
