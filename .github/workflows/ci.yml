@@ -19,6 +19,21 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: ${{ matrix.python }}
+      - name: Install reviewed Linux wheel lock before integration tests
+        if: matrix.os == 'ubuntu-latest' && matrix.python == '3.12'
+        shell: bash
+        run: |
+          set -euo pipefail
+          test "$(uname -m)" = x86_64
+          lock=locks/python-linux-x86_64-py312.lock
+          mkdir -p "$RUNNER_TEMP/sqlom-wheelhouse"
+          python -m pip download --only-binary=:all: --require-hashes --no-deps -r "$lock" -d "$RUNNER_TEMP/sqlom-wheelhouse"
+          python -m venv "$RUNNER_TEMP/sqlom-locked"
+          locked="$RUNNER_TEMP/sqlom-locked/bin/python"
+          "$locked" -m pip install --no-index --find-links "$RUNNER_TEMP/sqlom-wheelhouse" --require-hashes --no-deps -r "$lock"
+          "$locked" -m pip check
+          echo "$RUNNER_TEMP/sqlom-locked/bin" >> "$GITHUB_PATH"
+          echo REVIEWED_LOCK_INSTALL_OK
       - run: python -m pip install -c requirements-ci.txt .
       - run: python -c "import sys, sqlite3; print(sys.version); print(sqlite3.sqlite_version)"
       - run: python -m unittest discover -s tests -v
@@ -37,7 +52,6 @@ jobs:
       - name: Live embedded DuckDB integration
         if: matrix.os == 'ubuntu-latest' && matrix.python == '3.12'
         run: |
-          python -m pip install -c requirements-ci.txt duckdb==1.4.3
           python tests/live_duckdb.py
       - name: Live PostgreSQL disposable integration
         if: matrix.os == 'ubuntu-latest' && matrix.python == '3.12'
@@ -53,7 +67,6 @@ jobs:
             sleep 1
           done
           docker exec sqlom-ci-pg pg_isready -h 127.0.0.1 -U sqlom -d sqlom
-          python -m pip install -c requirements-ci.txt 'psycopg[binary]==3.2.9'
           python tests/live_postgresql.py
       - name: Verified local TLS handshake
         if: matrix.os == 'ubuntu-latest' && matrix.python == '3.12'
@@ -93,7 +106,6 @@ jobs:
             sleep 2
           done
           docker exec sqlom-ci-mysql mysql -h127.0.0.1 -usqlom -p"$SQL_OM_MYSQL_PASSWORD" sqlom -e 'SELECT 1'
-          python -m pip install -c requirements-ci.txt mysql-connector-python==9.3.0
           python tests/live_mysql.py
       - name: Unsigned RPM build and extracted smoke
         if: matrix.os == 'ubuntu-latest' && matrix.python == '3.12'
@@ -138,7 +150,6 @@ jobs:
             sleep 2
           done
           docker exec sqlom-ci-maria mariadb -h127.0.0.1 -usqlom -p"$SQL_OM_MARIA_PASSWORD" sqlom -e 'SELECT 1'
-          python -m pip install -c requirements-ci.txt mysql-connector-python==9.3.0
           python tests/live_mariadb.py
       - name: Unsigned Windows MSI build and administrative extraction
         if: matrix.os == 'windows-latest' && matrix.python == '3.12'
@@ -263,9 +274,8 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
-          mkdir -p "$RUNNER_TEMP/sqlom-wheelhouse"
-          python -m pip download --only-binary=:all: --no-deps -r evidence/python-audit-input.txt -d "$RUNNER_TEMP/sqlom-wheelhouse"
           python release/wheel_lock.py evidence/python-audit-input.txt "$RUNNER_TEMP/sqlom-wheelhouse" evidence/python-linux-py312.lock
+          cmp locks/python-linux-x86_64-py312.lock evidence/python-linux-py312.lock
           python -m venv "$RUNNER_TEMP/sqlom-lock-replay"
           replay="$RUNNER_TEMP/sqlom-lock-replay/bin/python"
           "$replay" -m pip install --no-index --find-links "$RUNNER_TEMP/sqlom-wheelhouse" --require-hashes --no-deps -r evidence/python-linux-py312.lock
