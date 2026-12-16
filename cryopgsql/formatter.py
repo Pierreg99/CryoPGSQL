@@ -1,7 +1,7 @@
 """Canonical formatting for the bounded SELECT AST, not a general SQL parser."""
 from .sqlast import parse, Column, Aggregate
 
-DIALECTS = {"sqlite": ("?", '"'), "postgresql": ("%s", '"'), "mysql": ("%s", "`"), "duckdb": ("?", '"')}
+DIALECTS = {"sqlite": ("?", '"'), "postgresql": ("%s", '"'), "mysql": ("%s", "`"), "duckdb": ("?", '"'), "mariadb": ("?", "`")}
 
 def format_sql(sql, dialect="sqlite"):
     placeholder, quote = DIALECTS[dialect]

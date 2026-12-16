@@ -1,0 +1,5 @@
+# Release evidence / Freigabenachweise
+
+CI creates SHA-256 digests of actual package/APK files and an unsigned build record containing checked-out commit, CI run identifier and runner information. The CycloneDX 1.5 inventory covers installed Python distributions only (including CI tooling and optional connectors). It does not cover Android dependencies, OS packages, container images, license compliance, vulnerability status or transitive dependency graphs. The Android job retains only the APK digest record, not a misleading Python SBOM. The recorded checkout may be a synthetic PR merge SHA, so compare github_sha and source_sha with PR metadata. No trusted signature or SLSA attestation is implied. Artifacts expire after seven days; no release is published.
+
+Before production release: owner-approved license, complete component SBOM per deliverable, vulnerability triage, reproducible dependency inputs, independently verified signing/attestation identity, native installation and device acceptance, explicit release approval. Signing keys must never be embedded in the repository. No write permission or OIDC credential was added to the PR workflow.

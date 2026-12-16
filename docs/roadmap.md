@@ -130,4 +130,4 @@ FOUNDATION = source authored, not an acceptance claim; PARTIAL = limited impleme
 - 097 · FOUNDATION · Windows install script
 - 098 · PARTIAL · Verified native MSI/PKG/DEB/RPM
 - 099 · PARTIAL · Android/Web production builds
-- 100 · OPEN · Signed releases and final acceptance
+- 100 · PARTIAL · Signed releases and final acceptance
