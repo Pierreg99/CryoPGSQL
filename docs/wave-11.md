@@ -12,3 +12,6 @@ PR #9 head 15c589c75ed34296a02fabb586bf51bab666ddd8, [run 49718957599](https://g
 - Bound approval-queue iterable consumption, scalar parameter size, total bytes, integer range and nonfinite numbers.
 - Two new unittest methods (66 defined). All new-head tests NOT_RUN at authoring. Existing matrix max-parallel 2, separate Android job retained.
 - Roadmap 78 FOUNDATION / 21 PARTIAL / 1 OPEN, unchanged pending new evidence. License, production signing, full SBOM, independent audit, remaining live adapters, multiwriter durability and Android production release remain incomplete.
+
+## Final baseline observation
+macOS 3.12 job 153157557228 completed successfully: 64 tests OK, PKG build/extract/CLI, scoped evidence generation, artifact upload ID 16962574401. All six Python job logs now verified, 384 successful executions. Android job 153157557235 still executing emulator instrumentation at the final baseline check; APK build and signature inspection passed, but no runtime pass is claimed. No confirmed failure in completed baseline jobs. New revision results remain pending.

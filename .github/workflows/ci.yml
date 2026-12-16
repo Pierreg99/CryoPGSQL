@@ -234,7 +234,7 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
-          python -c 'import importlib.metadata as m; print("\\n".join(sorted({d.metadata["Name"]+"=="+d.version for d in m.distributions() if d.metadata["Name"] and d.metadata["Name"].lower()!="cryopgsql"})))' > evidence/python-audit-input.txt
+          python -c 'import importlib.metadata as m; print("\n".join(sorted({d.metadata["Name"]+"=="+d.version for d in m.distributions() if d.metadata["Name"] and d.metadata["Name"].lower()!="cryopgsql"})))' > evidence/python-audit-input.txt
           python -m venv "$RUNNER_TEMP/sqlom-audit"
           "$RUNNER_TEMP/sqlom-audit/bin/python" -m pip install -c requirements-ci.txt pip-audit==2.9.0
           "$RUNNER_TEMP/sqlom-audit/bin/pip-audit" --disable-pip -r evidence/python-audit-input.txt --format json --output evidence/python-audit.json --timeout 15
