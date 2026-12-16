@@ -1,17 +1,19 @@
 """Token-authenticated, loopback-only demo API; never expose via proxy."""
 import json
-import hmac
 import sqlite3
 from contextlib import closing
 from dataclasses import asdict
 from http.server import BaseHTTPRequestHandler, HTTPServer
 from secrets import token_urlsafe
 from .core import demo, query
+from .agents import advise
+from .roles import RoleTokens
 
 def make_handler(token):
-    if not isinstance(token,str) or len(token)<32 or not token.isascii():
-        raise ValueError("Require a high-entropy ASCII token")
-    expected=("Bearer "+token).encode("ascii")
+    return make_role_handler({token:"reader"})
+
+def make_role_handler(tokens):
+    policy=RoleTokens(tokens)
     class Handler(BaseHTTPRequestHandler):
         def log_message(self,*args):
             pass
@@ -30,10 +32,9 @@ def make_handler(token):
         def do_POST(self):
             if self.headers.get("Host")!="127.0.0.1:"+str(self.server.server_port) or self.headers.get("Origin") is not None:
                 return self.reply(403,{"error":"Forbidden host/origin"})
-            if not hmac.compare_digest(self.headers.get("Authorization","").encode("utf-8"),expected):
-                return self.reply(401,{"error":"Unauthorized"})
-            if self.path!="/v1/query":
-                return self.reply(404,{"error":"Not found"})
+            status=policy.authorize(self.headers.get("Authorization",""),self.path)
+            if status!=200:
+                return self.reply(status,{"error":"Unauthorized or forbidden endpoint"})
             if self.headers.get_content_type()!="application/json" or self.headers.get("Transfer-Encoding"):
                 return self.reply(415,{"error":"JSON body required"})
             try:
@@ -45,8 +46,8 @@ def make_handler(token):
                 if not isinstance(params,list) or len(params)>128:
                     raise ValueError("Invalid params")
                 with closing(demo()) as conn:
-                    result=query(conn,data["sql"],params)
-                self.reply(200,asdict(result))
+                    result=asdict(query(conn,data["sql"],params)) if self.path=="/v1/query" else advise(conn,data["sql"],params)
+                self.reply(200,result)
             except (ValueError,TypeError,KeyError,AttributeError,sqlite3.Error):
                 self.reply(400,{"error":"Invalid or unauthorized SQL"})
     return Handler

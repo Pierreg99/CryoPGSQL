@@ -24,3 +24,6 @@ Vertiefungen zu Joins, Window Functions, Transaktionen, verteilten Systemen und 
 
 ## Wave 06
 SQL-Formatter für vier Zieldialekte vergleichen (eingeschränkte SELECT-Grammatik). Checkpoint ausschließlich mit Wegwerf-WAL testen. Das Schema-Diagramm im Demo-Studio erkunden. python -m cryopgsql.localapi startet eine lokale authentifizierte Lese-API; Token geheim halten. Der Ollama-Adapter benötigt ein separat bereitgestelltes lokales Modell und führt Vorschläge niemals automatisch aus.
+
+## Wave 07
+Native Tk-Oberfläche mit Demoabfragen nutzen. PostgreSQL-Read-only-Transaktionen und SQLite-Autorisierung vergleichen. Reader-/Analyst-Berechtigungen, Zertifikatsprüfung und WAL-Prozessabbruchtests nachvollziehen. Plugin-Prüfsummen sind keine Signaturen. Nur Wegwerfdaten verwenden.

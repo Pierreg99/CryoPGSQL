@@ -52,7 +52,7 @@ FOUNDATION = source authored, not an acceptance claim; PARTIAL = limited impleme
 - 037 · FOUNDATION · Interactive schema introspection
 - 038 · PARTIAL · ER diagram editor
 - 039 · PARTIAL · Visual query builder
-- 040 · OPEN · Desktop/Android applications
+- 040 · PARTIAL · Desktop/Android applications
 
 ## Experimental engine
 
@@ -76,8 +76,8 @@ FOUNDATION = source authored, not an acceptance claim; PARTIAL = limited impleme
 - 055 · FOUNDATION · Migration rollback
 - 056 · FOUNDATION · Backup no overwrite
 - 057 · FOUNDATION · Backup integrity check
-- 058 · OPEN · Role-based remote authorization
-- 059 · OPEN · Remote TLS and secret vault
+- 058 · PARTIAL · Role-based remote authorization
+- 059 · PARTIAL · Remote TLS and secret vault
 - 060 · PARTIAL · Disaster recovery drills
 
 ## Agents and performance
@@ -104,7 +104,7 @@ FOUNDATION = source authored, not an acceptance claim; PARTIAL = limited impleme
 - 077 · FOUNDATION · ETL import
 - 078 · FOUNDATION · Plugin SDK lifecycle
 - 079 · PARTIAL · REST API with authentication
-- 080 · OPEN · Plugin marketplace
+- 080 · PARTIAL · Plugin marketplace
 
 ## Documentation and design
 

@@ -45,6 +45,23 @@ async function refreshDiagram() {
         line.textContent=(col.pk?"PK · ":"")+col.name+" : "+col.type;
         card.append(line);
       }
+      const up=document.createElement("button");
+      up.textContent="Move up";
+      up.setAttribute("aria-label","Move "+node.name+" up");
+      up.addEventListener("click",()=>{
+        const prev=card.previousElementSibling;
+        if(prev && prev.tagName==="ARTICLE") panel.insertBefore(card,prev);
+        up.focus();
+      });
+      const down=document.createElement("button");
+      down.textContent="Move down";
+      down.setAttribute("aria-label","Move "+node.name+" down");
+      down.addEventListener("click",()=>{
+        const next=card.nextElementSibling;
+        if(next && next.tagName==="ARTICLE") panel.insertBefore(next,card);
+        down.focus();
+      });
+      card.append(up,down);
       panel.append(card);
     }
     for (const edge of data.edges) {

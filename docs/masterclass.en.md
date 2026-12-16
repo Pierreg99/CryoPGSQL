@@ -24,3 +24,6 @@ Further modules on joins, window functions, transactions, distributed databases,
 
 ## Wave 06
 Compare format_sql for sqlite/postgresql/mysql/duckdb using the restricted SELECT grammar. Test checkpoint only on disposable WALs. Explore the demo schema graph. Run python -m cryopgsql.localapi for local authenticated read-only queries; keep the token private. Ollama adapter is explicit opt-in, local only, and requires separate model provisioning. Never automatically execute provider output.
+
+## Wave 07
+Explore the native Tk desktop with a local demo query. Compare PostgreSQL server-side read-only transactions with SQLite authorization. Review reader/analyst endpoint permissions, certificate verification, and the child-process WAL recovery tests. Plugin checksums are not signatures. Use disposable fixtures only.
