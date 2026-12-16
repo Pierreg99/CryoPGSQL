@@ -124,7 +124,7 @@ jobs:
             test ! -e /usr/bin/cryopgsql
             echo RPM_SYSTEM_REMOVE_OK
           '
-      - name: Live MariaDB native connector
+      - name: Live MariaDB compatibility connector
         if: matrix.os == 'ubuntu-latest' && matrix.python == '3.12'
         shell: bash
         env:
@@ -138,8 +138,7 @@ jobs:
             sleep 2
           done
           docker exec sqlom-ci-maria mariadb -h127.0.0.1 -usqlom -p"$SQL_OM_MARIA_PASSWORD" sqlom -e 'SELECT 1'
-          sudo apt-get install -y --no-install-recommends libmariadb-dev
-          python -m pip install -c requirements-ci.txt mariadb==1.1.12
+          python -m pip install -c requirements-ci.txt mysql-connector-python==9.3.0
           python tests/live_mariadb.py
       - name: Unsigned Windows MSI build and administrative extraction
         if: matrix.os == 'windows-latest' && matrix.python == '3.12'
@@ -252,7 +251,13 @@ jobs:
           python -c 'import importlib.metadata as m; print("\n".join(sorted({d.metadata["Name"]+"=="+d.version for d in m.distributions() if d.metadata["Name"] and d.metadata["Name"].lower()!="cryopgsql"})))' > evidence/python-audit-input.txt
           python -m venv "$RUNNER_TEMP/sqlom-audit"
           "$RUNNER_TEMP/sqlom-audit/bin/python" -m pip install -c requirements-ci.txt pip-audit==2.9.0
-          "$RUNNER_TEMP/sqlom-audit/bin/pip-audit" --disable-pip --no-deps -r evidence/python-audit-input.txt --format json --output evidence/python-audit.json --timeout 15
+          python -c 'import importlib.metadata as m; assert not any((d.metadata.get("Name") or "").lower()=="mariadb" for d in m.distributions()), "quarantined binding installed"'
+          status=0
+          "$RUNNER_TEMP/sqlom-audit/bin/pip-audit" --disable-pip --no-deps -r evidence/python-audit-input.txt --format json --output evidence/python-audit.json --timeout 15 || status=$?
+          if test -f evidence/python-audit.json; then
+            python -c 'import json; d=json.load(open("evidence/python-audit.json")); print(json.dumps([{"name":p["name"],"version":p["version"],"vulns":[{"id":v["id"],"fix_versions":v.get("fix_versions",[])} for v in p.get("vulns",[])]} for p in d.get("dependencies",[]) if p.get("vulns")],indent=2))'
+          fi
+          exit "$status"
       - name: Retain security audit results
         if: always() && matrix.os == 'ubuntu-latest' && matrix.python == '3.12'
         uses: actions/upload-artifact@v4

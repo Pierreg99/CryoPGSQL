@@ -4,5 +4,5 @@ duckdb==1.4.3
 psycopg==3.2.9
 psycopg-binary==3.2.9
 mysql-connector-python==9.3.0
-mariadb==1.1.12
+# Native mariadb binding quarantined: PYSEC-2026-217 (no fixed Python version in observed report).
 pip-audit==2.9.0
