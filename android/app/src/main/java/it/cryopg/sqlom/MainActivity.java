@@ -26,14 +26,16 @@ public final class MainActivity extends Activity {
         note.setText("Offline SQLite demo · fixed read-only queries");
         layout.addView(note);
         Spinner filter = new Spinner(this);
+        filter.setId(R.id.status_filter);
         String[] values = {"all","active","planned"};
         filter.setAdapter(new ArrayAdapter<>(this,android.R.layout.simple_spinner_dropdown_item,values));
         filter.setContentDescription("Project status");
         layout.addView(filter);
-        Button run = new Button(this); run.setText("Run query");
-        Button explain = new Button(this); explain.setText("Explain");
+        Button run = new Button(this); run.setText("Run query"); run.setId(R.id.run_query);
+        Button explain = new Button(this); explain.setText("Explain"); explain.setId(R.id.explain_query);
         layout.addView(run); layout.addView(explain);
         TextView output = new TextView(this);
+        output.setId(R.id.query_output);
         output.setTextIsSelectable(true);
         output.setTextColor(Color.WHITE);
         output.setText(database.projects("all"));

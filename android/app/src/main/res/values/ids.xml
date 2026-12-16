@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <item name="status_filter" type="id"/>
+    <item name="run_query" type="id"/>
+    <item name="explain_query" type="id"/>
+    <item name="query_output" type="id"/>
+</resources>
