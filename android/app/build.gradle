@@ -21,3 +21,42 @@ dependencies {
     androidTestImplementation 'androidx.test:runner:1.6.2'
     androidTestImplementation 'androidx.test.ext:junit:1.2.1'
 }
+
+/* Scoped resolved Gradle component inventories, not a full APK or OS SBOM. */
+tasks.register('writeDependencyInventory') {
+    def output = layout.buildDirectory.file('reports/sqlom/android-dependencies.json')
+    outputs.file(output)
+    outputs.upToDateWhen { false }
+    doLast {
+        def variants = [:]
+        ['debugRuntimeClasspath','debugAndroidTestRuntimeClasspath','releaseRuntimeClasspath'].each { name ->
+            def cfg = configurations.getByName(name)
+            def result = cfg.incoming.resolutionResult
+            def components = result.allComponents.collect { item ->
+                [id: item.id.displayName, group: item.moduleVersion?.group,
+                 name: item.moduleVersion?.name, version: item.moduleVersion?.version]
+            }.sort { it.id }
+            def edges = result.allDependencies.collect { dep ->
+                if (!(dep instanceof org.gradle.api.artifacts.result.ResolvedDependencyResult)) {
+                    throw new GradleException("Unresolved dependency in " + name)
+                }
+                [from: dep.from.id.displayName, to: dep.selected.id.displayName]
+            }.unique().sort { it.from + ' -> ' + it.to }
+            def artifacts = cfg.resolvedConfiguration.resolvedArtifacts.collect { item ->
+                def hash = java.security.MessageDigest.getInstance('SHA-256')
+                item.file.withInputStream { input ->
+                    byte[] buffer = new byte[65536]
+                    int n
+                    while ((n = input.read(buffer)) != -1) { hash.update(buffer, 0, n) }
+                }
+                [module: item.moduleVersion.id.toString(), file: item.file.name,
+                 sha256: hash.digest().encodeHex().toString()]
+            }.sort { it.module + ':' + it.file }
+            variants[name] = [components: components, edges: edges, artifacts: artifacts]
+        }
+        def f = output.get().asFile
+        f.parentFile.mkdirs()
+        f.text = groovy.json.JsonOutput.prettyPrint(groovy.json.JsonOutput.toJson(
+            [schema: 'sqlom-gradle-inventory-v1', scope: 'resolved runtime configurations', variants: variants]))
+    }
+}

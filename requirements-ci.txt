@@ -1,0 +1,8 @@
+# Direct CI dependency pins, not a fully hash-locked environment.
+setuptools==75.8.2
+duckdb==1.4.3
+psycopg==3.2.9
+psycopg-binary==3.2.9
+mysql-connector-python==9.3.0
+mariadb==1.1.12
+pip-audit==2.9.0

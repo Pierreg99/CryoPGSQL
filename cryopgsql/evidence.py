@@ -31,6 +31,13 @@ def artifact_inventory(root):
         raise ValueError("No matching build artifacts")
     return result
 
+def verify_evidence(root,record):
+    if not isinstance(record,dict) or record.get("schema")!="sqlom-ci-evidence-v1" or record.get("signed") is not False:
+        raise ValueError("Invalid unsigned evidence schema")
+    if record.get("artifacts")!=artifact_inventory(root):
+        raise ValueError("Artifact inventory mismatch")
+    return True
+
 def python_sbom():
     components={}
     for dist in importlib.metadata.distributions():
@@ -62,5 +69,13 @@ if __name__=="__main__":
     p.add_argument("--root",required=True)
     p.add_argument("--out",required=True)
     p.add_argument("--source-sha",required=True)
+    p.add_argument("--verify",action="store_true")
     a=p.parse_args()
-    print(json.dumps(write_evidence(a.root,a.out,a.source_sha),indent=2))
+    if a.verify:
+        record=json.loads((Path(a.out)/"build-evidence.json").read_text(encoding="utf-8"))
+        if record.get("source_sha")!=a.source_sha:
+            raise ValueError("Source SHA mismatch")
+        verify_evidence(a.root,record)
+        print("ARTIFACT_INVENTORY_VERIFIED")
+    else:
+        print(json.dumps(write_evidence(a.root,a.out,a.source_sha),indent=2))
