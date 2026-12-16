@@ -19,3 +19,7 @@ Python: python -m unittest discover -s tests -v (59 defined test methods total).
 
 ## Remaining
 78 FOUNDATION, 20 PARTIAL, 2 OPEN (010 formal license and 100 signed releases/end acceptance). Foundation is not full acceptance; phase 099 remains partial because debug build is not production build. Android runtime, Windows MSI, macOS PKG, RPM system install, remote RBAC/vault, real model inference, other external engines, power-loss certification and full marketplace remain unmet. No paid API, release or automatic merge.
+
+## Final baseline and Android test configuration
+macOS 3.10 job remained queued at final baseline inspection.
+Android test build uses AndroidX runner 1.6.2 and AndroidX JUnit 1.2.1 with android.useAndroidX enabled. Instrumentation runtime remains NOT_RUN.

@@ -1,9 +1,10 @@
 package it.cryopg.sqlom;
 
-import junit.framework.TestCase;
+import org.junit.Test;
+import static org.junit.Assert.*;
 
-public final class DemoDatabaseTest extends TestCase {
-    public void testFilterAndPlan() {
+public final class DemoDatabaseTest {
+    @Test public void testFilterAndPlan() {
         try (DemoDatabase db = new DemoDatabase()) {
             assertTrue(db.projects("all").contains("CryoPG-Routines"));
             assertFalse(db.projects("active").contains("CryoPG-Routines"));
