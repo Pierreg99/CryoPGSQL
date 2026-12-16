@@ -33,3 +33,48 @@ jobs:
           dpkg-deb -x dist/cryopgsql_0.1.0-1_all.deb /tmp/cryopgsql-deb
           cd /tmp
           PYTHONPATH=/tmp/cryopgsql-deb/usr/lib/cryopgsql python -m cryopgsql.cli query "SELECT count(*) FROM projects"
+      - name: Live embedded DuckDB integration
+        if: matrix.os == 'ubuntu-latest' && matrix.python == '3.12'
+        run: |
+          python -m pip install duckdb==1.4.3
+          python tests/live_duckdb.py
+      - name: Live PostgreSQL disposable integration
+        if: matrix.os == 'ubuntu-latest' && matrix.python == '3.12'
+        shell: bash
+        env:
+          SQL_OM_TEST_PASSWORD: sqlom-ci-disposable-only
+        run: |
+          set -euo pipefail
+          docker run --rm -d --name sqlom-ci-pg -p 127.0.0.1:55432:5432 -e POSTGRES_USER=sqlom -e POSTGRES_DB=sqlom -e POSTGRES_PASSWORD="$SQL_OM_TEST_PASSWORD" postgres:16
+          trap 'docker stop sqlom-ci-pg >/dev/null 2>&1 || true' EXIT
+          for i in $(seq 1 30); do
+            if docker exec sqlom-ci-pg pg_isready -h 127.0.0.1 -U sqlom -d sqlom; then break; fi
+            sleep 1
+          done
+          docker exec sqlom-ci-pg pg_isready -h 127.0.0.1 -U sqlom -d sqlom
+          python -m pip install 'psycopg[binary]==3.2.9'
+          python tests/live_postgresql.py
+      - name: Verified local TLS handshake
+        if: matrix.os == 'ubuntu-latest' && matrix.python == '3.12'
+        shell: bash
+        run: |
+          set -euo pipefail
+          dir=$(mktemp -d)
+          trap 'rm -rf "$dir"' EXIT
+          openssl req -x509 -newkey rsa:2048 -nodes -days 1 -subj '/CN=localhost' -addext 'subjectAltName=IP:127.0.0.1' -keyout "$dir/key.pem" -out "$dir/cert.pem"
+          python tests/live_tls.py "$dir/cert.pem" "$dir/key.pem"
+      - name: Native Tk desktop smoke (virtual display)
+        if: matrix.os == 'ubuntu-latest' && matrix.python == '3.12'
+        shell: bash
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends python3-tk xvfb xauth
+          PYTHONPATH="$PWD" xvfb-run -a /usr/bin/python3 tests/live_desktop.py
+      - name: Disposable runner DEB system installation
+        if: matrix.os == 'ubuntu-latest' && matrix.python == '3.12'
+        shell: bash
+        run: |
+          sudo dpkg -i dist/cryopgsql_0.1.0-1_all.deb
+          trap 'sudo dpkg -r cryopgsql' EXIT
+          cd /tmp
+          /usr/bin/cryopgsql query "SELECT count(*) FROM projects"

@@ -10,6 +10,7 @@ import json
 import os
 from pathlib import Path
 import struct
+import tempfile
 from .engine import Engine
 
 MAGIC = b"SQL-OM-WAL-1\n"
@@ -179,6 +180,41 @@ class PersistentEngine:
             raise
         else:
             self.commit()
+
+    def checkpoint(self):
+        """Compact committed state via same-directory atomic replacement.
+        On ambiguous I/O failure poison the handle; reopen to recover.
+        """
+        self._check()
+        if self._active:
+            raise RuntimeError("Checkpoint requires idle transaction state")
+        payload=serialize(self._engine)
+        if not 0<len(payload)<=MAX_FRAME:
+            raise ValueError("Checkpoint budget exceeded")
+        frame=MAGIC+HEADER.pack(len(payload),hashlib.sha256(payload).digest())+payload
+        fd,name=tempfile.mkstemp(prefix=".sqlom-checkpoint-",dir=self.path.parent)
+        try:
+            with os.fdopen(fd,"wb") as target:
+                if target.write(frame)!=len(frame):
+                    raise OSError("Short checkpoint write")
+                target.flush()
+                os.fsync(target.fileno())
+            self._file.close()
+            self._file=None
+            os.replace(name,self.path)
+            if os.name=="posix":
+                directory=os.open(self.path.parent,os.O_RDONLY)
+                try:
+                    os.fsync(directory)
+                finally:
+                    os.close(directory)
+            self._file=self.path.open("r+b")
+            self._file.seek(0,os.SEEK_END)
+        except BaseException:
+            self._poisoned=True
+            raise
+        finally:
+            Path(name).unlink(missing_ok=True)
 
     def close(self):
         if self._closed:

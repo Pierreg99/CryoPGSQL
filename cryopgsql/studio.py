@@ -7,6 +7,7 @@ from importlib.resources import files
 from .core import demo, query
 from .agents import advise
 from .schema import inspect_schema
+from .diagram import graph
 
 ORIGIN = "http://127.0.0.1:8765"
 
@@ -25,6 +26,9 @@ class Handler(BaseHTTPRequestHandler):
     def do_GET(self):
         if not self.valid_host():
             return self.reply(403,b"{}")
+        if self.path == "/diagram":
+            with closing(demo()) as conn:
+                return self.reply(200,json.dumps(graph(conn)).encode())
         if self.path == "/schema":
             with closing(demo()) as conn:
                 return self.reply(200,json.dumps(inspect_schema(conn)).encode())
