@@ -9,6 +9,7 @@ jobs:
   test:
     strategy:
       fail-fast: false
+      max-parallel: 2
       matrix:
         os: [ubuntu-latest, windows-latest, macos-latest]
         python: ['3.10', '3.12']
@@ -108,9 +109,60 @@ jobs:
           cd "$stage"
           rpm2cpio "$rpmfile" | cpio -id --quiet
           PYTHONPATH="$stage/usr/lib/cryopgsql" python -m cryopgsql.cli query "SELECT count(*) FROM projects"
+      - name: Live MariaDB native connector
+        if: matrix.os == 'ubuntu-latest' && matrix.python == '3.12'
+        shell: bash
+        env:
+          SQL_OM_MARIA_PASSWORD: sqlom-ci-disposable-only
+        run: |
+          set -euo pipefail
+          docker run --rm -d --name sqlom-ci-maria -p 127.0.0.1:53307:3306 -e MARIADB_ROOT_PASSWORD=sqlom-ci-root-only -e MARIADB_USER=sqlom -e MARIADB_DATABASE=sqlom -e MARIADB_PASSWORD="$SQL_OM_MARIA_PASSWORD" mariadb:11.4
+          trap 'docker stop sqlom-ci-maria >/dev/null 2>&1 || true' EXIT
+          for i in $(seq 1 60); do
+            if docker exec sqlom-ci-maria mariadb -h127.0.0.1 -usqlom -p"$SQL_OM_MARIA_PASSWORD" sqlom -e 'SELECT 1'; then break; fi
+            sleep 2
+          done
+          docker exec sqlom-ci-maria mariadb -h127.0.0.1 -usqlom -p"$SQL_OM_MARIA_PASSWORD" sqlom -e 'SELECT 1'
+          sudo apt-get install -y --no-install-recommends libmariadb-dev
+          python -m pip install mariadb==1.1.12
+          python tests/live_mariadb.py
+      - name: Unsigned Windows MSI build and administrative extraction
+        if: matrix.os == 'windows-latest' && matrix.python == '3.12'
+        shell: pwsh
+        run: |
+          $ErrorActionPreference = 'Stop'
+          dotnet tool install --tool-path "$env:RUNNER_TEMP\wix-tools" wix --version 4.0.5
+          if ($LASTEXITCODE -ne 0) { throw 'WiX install failed' }
+          $env:PATH = "$env:RUNNER_TEMP\wix-tools;$env:PATH"
+          python install/build-msi.py
+          if ($LASTEXITCODE -ne 0) { throw 'MSI build failed' }
+          $msi = (Resolve-Path dist/sqlom-0.1.0-x64.msi).Path
+          Get-FileHash $msi -Algorithm SHA256
+          $target = Join-Path $env:RUNNER_TEMP 'sqlom-msi'
+          $p = Start-Process msiexec.exe -ArgumentList @('/a', ('"' + $msi + '"'), '/qn', ('TARGETDIR="' + $target + '"')) -Wait -PassThru
+          if ($p.ExitCode -notin @(0,3010)) { throw "MSI extract exit $($p.ExitCode)" }
+          $launcher = Get-ChildItem $target -Recurse -Filter cryopgsql.cmd | Select-Object -First 1
+          if (-not $launcher) { throw 'MSI payload missing' }
+          Push-Location $env:RUNNER_TEMP
+          try { & $launcher.FullName query "SELECT count(*) FROM projects"; if ($LASTEXITCODE -ne 0) { throw 'MSI CLI failed' } } finally { Pop-Location }
+      - name: Unsigned macOS PKG build and extracted smoke
+        if: matrix.os == 'macos-latest' && matrix.python == '3.12'
+        shell: bash
+        run: |
+          set -euo pipefail
+          sh install/build-pkg.sh
+          shasum -a 256 dist/sqlom-0.1.0.pkg
+          dir=$(mktemp -d)
+          trap 'rm -rf "$dir"' EXIT
+          pkgutil --expand-full dist/sqlom-0.1.0.pkg "$dir/expanded"
+          init=$(find "$dir/expanded" -path '*/cryopgsql/__init__.py' -print -quit)
+          test -n "$init"
+          payload=$(dirname "$(dirname "$init")")
+          cd "$dir"
+          PYTHONPATH="$payload" python -m cryopgsql.cli query "SELECT count(*) FROM projects"
   android:
     runs-on: ubuntu-latest
-    timeout-minutes: 20
+    timeout-minutes: 35
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-java@v4
@@ -120,8 +172,14 @@ jobs:
       - uses: gradle/actions/setup-gradle@v4
         with:
           gradle-version: '8.7'
+      - uses: android-actions/setup-android@v3
       - name: Install Android SDK
-        run: sdkmanager "platforms;android-35" "build-tools;35.0.0"
+        shell: bash
+        run: |
+          set -euo pipefail
+          command -v sdkmanager
+          sdkmanager "platforms;android-35" "build-tools;35.0.0" "platform-tools"
+          test -x "$ANDROID_HOME/build-tools/35.0.0/apksigner"
       - name: Build debug application and instrumentation APK
         working-directory: android
         run: gradle --no-daemon assembleDebug assembleDebugAndroidTest
@@ -129,3 +187,28 @@ jobs:
         run: |
           "$ANDROID_HOME/build-tools/35.0.0/apksigner" verify --verbose android/app/build/outputs/apk/debug/app-debug.apk
           sha256sum android/app/build/outputs/apk/debug/app-debug.apk android/app/build/outputs/apk/androidTest/debug/app-debug-androidTest.apk
+      - name: Enable KVM access on disposable runner
+        run: |
+          test -e /dev/kvm
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
+          sudo udevadm control --reload-rules
+          sudo udevadm trigger --name-match=kvm
+      - name: Execute Android instrumentation on API 35 x86_64 emulator
+        uses: reactivecircus/android-emulator-runner@v2
+        with:
+          api-level: 35
+          target: google_apis
+          arch: x86_64
+          disable-animations: true
+          emulator-boot-timeout: 360
+          script: cd android && gradle --no-daemon connectedDebugAndroidTest
+      - name: Retain debug APKs and instrumentation results
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: sqlom-android-debug
+          path: |
+            android/app/build/outputs/apk/**/*.apk
+            android/app/build/outputs/androidTest-results/**
+          if-no-files-found: warn
+          retention-days: 7

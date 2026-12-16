@@ -1,5 +1,6 @@
 """Token-authenticated, loopback-only demo API; never expose via proxy."""
 import json
+import math
 import sqlite3
 from contextlib import closing
 from dataclasses import asdict
@@ -30,6 +31,8 @@ def make_role_handler(tokens):
             self.end_headers()
             self.wfile.write(body)
         def do_POST(self):
+            if any(len(self.headers.get_all(h,[]))>1 for h in ("Host","Authorization","Content-Length","Content-Type","Transfer-Encoding")):
+                return self.reply(400,{"error":"Ambiguous headers"})
             if self.headers.get("Host")!="127.0.0.1:"+str(self.server.server_port) or self.headers.get("Origin") is not None:
                 return self.reply(403,{"error":"Forbidden host/origin"})
             status=policy.authorize(self.headers.get("Authorization",""),self.path)
@@ -43,12 +46,17 @@ def make_role_handler(tokens):
                     return self.reply(413,{"error":"Body budget"})
                 data=json.loads(self.rfile.read(length))
                 params=data.get("params",[])
-                if not isinstance(params,list) or len(params)>128:
+                if not isinstance(params,list) or len(params)>128 or any(
+                    type(v) not in (str,int,float,type(None))
+                    or (type(v) is int and not -(2**63)<=v<2**63)
+                    or (type(v) is float and not math.isfinite(v))
+                    for v in params
+                ):
                     raise ValueError("Invalid params")
                 with closing(demo()) as conn:
                     result=asdict(query(conn,data["sql"],params)) if self.path=="/v1/query" else advise(conn,data["sql"],params)
                 self.reply(200,result)
-            except (ValueError,TypeError,KeyError,AttributeError,sqlite3.Error):
+            except (ValueError,TypeError,KeyError,AttributeError,OverflowError,sqlite3.Error):
                 self.reply(400,{"error":"Invalid or unauthorized SQL"})
     return Handler
 
