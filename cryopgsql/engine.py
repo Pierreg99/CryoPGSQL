@@ -3,7 +3,7 @@ from contextlib import contextmanager
 from copy import deepcopy
 import re
 import math
-from .sqlast import IDENT, parse
+from .sqlast import IDENT, parse, parse_write, Update
 from .relational import execute
 
 MAX_ROWS = 10000
@@ -61,6 +61,40 @@ class Engine:
                 index.setdefault(row[pos], []).append(offset)
         self._indexes[key] = index
 
+    def execute_write(self, sql, params=()):
+        """Trusted SDK only. Stage rows and indexes before publishing either."""
+        ast = parse_write(sql)
+        params = tuple(params)
+        assignments = ast.columns if isinstance(ast, Update) else ()
+        if len(params) != len(assignments)+1 or not all(map(valid_value,params)):
+            raise ValueError("Invalid write parameters")
+        columns, rows = self.tables[ast.table]
+        where = columns.index(ast.where)
+        positions = [columns.index(c) for c in assignments]
+        replacement, affected = [], 0
+        for row in rows:
+            if row[where] is not None and params[-1] is not None and row[where] == params[-1]:
+                affected += 1
+                if isinstance(ast, Update):
+                    new = list(row)
+                    for i,value in zip(positions,params[:-1]):
+                        new[i] = value
+                    replacement.append(tuple(new))
+            else:
+                replacement.append(row)
+        staged = self._indexes.copy()
+        for key in self._indexes:
+            if key[0] == ast.table:
+                pos = columns.index(key[1])
+                index = {}
+                for offset,row in enumerate(replacement):
+                    if row[pos] is not None:
+                        index.setdefault(row[pos],[]).append(offset)
+                staged[key] = index
+        self.tables[ast.table] = (columns,replacement)
+        self._indexes = staged
+        return affected
+
     def schema(self):
         return {name: {"columns": list(columns), "rows": len(rows),
                        "indexes": sorted(col for table, col in self._indexes if table == name)}
@@ -96,7 +130,7 @@ class Engine:
     def select(self, sql, params=()):
         ast = parse(sql)
         params = tuple(params)
-        if len(params) != int(ast.where is not None) or not all(map(valid_value, params)):
+        if len(params) != int(ast.where is not None) + int(ast.having is not None) or not all(map(valid_value, params)):
             raise ValueError("Invalid parameters")
         names = [ast.table] + ([ast.join.table] if ast.join else [])
         if len(set(names)) != len(names):

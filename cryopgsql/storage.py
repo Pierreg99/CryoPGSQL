@@ -1,6 +1,6 @@
 """Experimental WAL-only persistence, one trusted local writer/session.
 
-Every committed record is a full logical snapshot. No checkpoint, multiwriter,
+Every committed record is a full logical snapshot. Idle checkpoint available. No multiwriter,
 network filesystem or power-loss certification. A stale lock requires explicit
 operator recovery after confirming the prior process is dead.
 """
@@ -130,6 +130,10 @@ class PersistentEngine:
     def create_index(self, table, column):
         self._write()
         self._engine.create_index(table,column)
+
+    def execute_write(self, sql, params=()):
+        self._write()
+        return self._engine.execute_write(sql,params)
 
     def select(self, sql, params=()):
         self._check()
