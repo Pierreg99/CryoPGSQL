@@ -26,7 +26,7 @@ FOUNDATION = source authored, not an acceptance claim; PARTIAL = limited impleme
 - 017 · FOUNDATION · Function allowlist
 - 018 · FOUNDATION · SQL parser subset
 - 019 · PARTIAL · General SQL AST
-- 020 · OPEN · Multi-dialect formatter
+- 020 · PARTIAL · Multi-dialect formatter
 
 ## Connectors
 
@@ -39,7 +39,7 @@ FOUNDATION = source authored, not an acceptance claim; PARTIAL = limited impleme
 - 027 · FOUNDATION · Db2 and Snowflake factories
 - 028 · FOUNDATION · BigQuery and Redshift factories
 - 029 · FOUNDATION · HANA factory
-- 030 · OPEN · Live connector matrix and normalized remote execution
+- 030 · PARTIAL · Live connector matrix and normalized remote execution
 
 ## Studio
 
@@ -50,7 +50,7 @@ FOUNDATION = source authored, not an acceptance claim; PARTIAL = limited impleme
 - 035 · FOUNDATION · Responsive CSS
 - 036 · FOUNDATION · Keyboard focus
 - 037 · FOUNDATION · Interactive schema introspection
-- 038 · OPEN · ER diagram editor
+- 038 · PARTIAL · ER diagram editor
 - 039 · PARTIAL · Visual query builder
 - 040 · OPEN · Desktop/Android applications
 
@@ -89,9 +89,9 @@ FOUNDATION = source authored, not an acceptance claim; PARTIAL = limited impleme
 - 065 · FOUNDATION · Approval-required metadata
 - 066 · FOUNDATION · Benchmark dataset
 - 067 · PARTIAL · Measured benchmark
-- 068 · OPEN · AI provider adapter
+- 068 · PARTIAL · AI provider adapter
 - 069 · PARTIAL · Agent approval workflow
-- 070 · OPEN · Provider integration tests
+- 070 · PARTIAL · Provider integration tests
 
 ## SDK and pipelines
 
@@ -103,7 +103,7 @@ FOUNDATION = source authored, not an acceptance claim; PARTIAL = limited impleme
 - 076 · FOUNDATION · CSV formula-prefix defense
 - 077 · FOUNDATION · ETL import
 - 078 · FOUNDATION · Plugin SDK lifecycle
-- 079 · OPEN · REST API with authentication
+- 079 · PARTIAL · REST API with authentication
 - 080 · OPEN · Plugin marketplace
 
 ## Documentation and design

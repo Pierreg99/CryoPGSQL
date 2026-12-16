@@ -27,3 +27,32 @@ document.getElementById("build-query").addEventListener("click",()=>{
   const clause = filter === "active" ? " WHERE status = 'active'" : filter === "planned" ? " WHERE status = 'planned'" : "";
   document.getElementById("sql").value = "SELECT " + projection + " FROM projects" + clause + " ORDER BY id;";
 });
+
+async function refreshDiagram() {
+  const panel=document.getElementById("diagram");
+  panel.replaceChildren();
+  try {
+    const response=await fetch("/diagram");
+    if (!response.ok) throw new Error("diagram unavailable");
+    const data=await response.json();
+    for (const node of data.nodes) {
+      const card=document.createElement("article");
+      const heading=document.createElement("h3");
+      heading.textContent=node.name;
+      card.append(heading);
+      for (const col of node.columns) {
+        const line=document.createElement("p");
+        line.textContent=(col.pk?"PK · ":"")+col.name+" : "+col.type;
+        card.append(line);
+      }
+      panel.append(card);
+    }
+    for (const edge of data.edges) {
+      const line=document.createElement("p");
+      line.textContent=edge.source+"."+edge.from+" → "+edge.target+"."+(edge.to||"(primary key)");
+      panel.append(line);
+    }
+  } catch { panel.textContent="Diagram unavailable"; }
+}
+document.getElementById("diagram-refresh").addEventListener("click",refreshDiagram);
+refreshDiagram();
