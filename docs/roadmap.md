@@ -64,7 +64,7 @@ FOUNDATION = source authored, not an acceptance claim; PARTIAL = limited impleme
 - 046 · FOUNDATION · NULL comparison behavior
 - 047 · FOUNDATION · Joins
 - 048 · FOUNDATION · Indexes
-- 049 · OPEN · Durability/WAL
+- 049 · PARTIAL · Durability/WAL
 - 050 · PARTIAL · Transactions/concurrency
 
 ## Security and operations

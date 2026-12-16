@@ -3,7 +3,8 @@ from contextlib import contextmanager
 from copy import deepcopy
 import re
 import math
-from .sqlast import IDENT, parse, Column
+from .sqlast import IDENT, parse
+from .relational import execute
 
 MAX_ROWS = 10000
 MAX_WORK = 1000000
@@ -110,8 +111,6 @@ class Engine:
                 raise ValueError("Unknown or ambiguous column")
             return matches[0]
 
-        projection = list(range(len(fields))) if ast.columns is None else [resolve(c) for c in ast.columns]
-        labels = tuple((f"{fields[i][0]}.{fields[i][1]}" if ast.join else fields[i][1]) for i in projection)
         condition = resolve(ast.where) if ast.where else None
         left_rows = self.tables[ast.table][1]
         if not ast.join:
@@ -148,11 +147,4 @@ class Engine:
                         if b[right_pos] is not None and value == b[right_pos]:
                             yield a + b
             candidates = joined_rows()
-        result = []
-        for row in candidates:
-            if condition is not None and (row[condition] is None or params[0] is None or row[condition] != params[0]):
-                continue
-            if len(result) >= MAX_RESULTS:
-                raise ValueError("Result budget exceeded")
-            result.append(tuple(row[i] for i in projection))
-        return labels, result
+        return execute(ast, fields, resolve, candidates, params, condition, MAX_RESULTS)
