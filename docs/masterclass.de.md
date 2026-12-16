@@ -27,3 +27,6 @@ SQL-Formatter für vier Zieldialekte vergleichen (eingeschränkte SELECT-Grammat
 
 ## Wave 07
 Native Tk-Oberfläche mit Demoabfragen nutzen. PostgreSQL-Read-only-Transaktionen und SQLite-Autorisierung vergleichen. Reader-/Analyst-Berechtigungen, Zertifikatsprüfung und WAL-Prozessabbruchtests nachvollziehen. Plugin-Prüfsummen sind keine Signaturen. Nur Wegwerfdaten verwenden.
+
+## Wave 08
+Android-Debug-App bauen und lokale SQLite-Demofilter untersuchen. Plattform-SQLite mit Python vergleichen. Marketplace-Metadaten nach expliziter Prüfung aufnehmen und manipulierte Dateien ablehnen. MySQL-Transaktionsschutz im Wegwerftest nachvollziehen. Unsigned RPM-Pakete nur in Testumgebung bauen und inspizieren. Nachweise siehe docs/wave-08.md.
