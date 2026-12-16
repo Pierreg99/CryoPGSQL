@@ -1,0 +1,29 @@
+{
+  "repository": "Pierreg99/SQL-OM",
+  "run_id": 49718957599,
+  "head_sha": "15c589c75ed34296a02fabb586bf51bab666ddd8",
+  "checkout_sha": "ed9e068edd5c7a85119c572449ede0fd97dd3249",
+  "status": "unsigned-preview",
+  "archives": [
+    {
+      "id": 16962348693,
+      "name": "sqlom-packages-ubuntu-latest",
+      "sha256": "43eb4c0daff55d0b9cae6881ce2fd1fad2a8e8f742a60b58088710b10374fcb4"
+    },
+    {
+      "id": 16963520607,
+      "name": "sqlom-packages-windows-latest",
+      "sha256": "588fed2466e99fea1023410fd11e006f81620ca3eb77e61f5e68e12062b2abb9"
+    },
+    {
+      "id": 16962574401,
+      "name": "sqlom-packages-macos-latest",
+      "sha256": "6425b272bc54cc233c7cb3fe6c13a2fb819402566c31fca243b3d5a4b44cd065"
+    },
+    {
+      "id": 16963151798,
+      "name": "sqlom-android-debug",
+      "sha256": "286124bc43560feb23c8d71dc400c889a56bd91daa37eeb55201e1d637d22a79"
+    }
+  ]
+}
