@@ -20,3 +20,10 @@ async function refreshSchema() {
 }
 document.getElementById("schema-refresh").addEventListener("click",refreshSchema);
 refreshSchema();
+
+document.getElementById("build-query").addEventListener("click",()=>{
+  const projection = document.getElementById("projection").value === "names" ? "name, status" : "*";
+  const filter = document.getElementById("filter").value;
+  const clause = filter === "active" ? " WHERE status = 'active'" : filter === "planned" ? " WHERE status = 'planned'" : "";
+  document.getElementById("sql").value = "SELECT " + projection + " FROM projects" + clause + " ORDER BY id;";
+});

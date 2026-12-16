@@ -12,3 +12,12 @@ Nur mit der Wegwerf-Demodatenbank üben.
 8. Wiederherstellung: Tests für Backup und Migrationsrollback mit Wegwerfdaten nachvollziehen.
 
 Vertiefungen zu Joins, Window Functions, Transaktionen, verteilten Systemen und Datenbankadministration folgen als offene Roadmap-Punkte.
+
+## Wave 05 — Vertiefungsübungen
+
+- CSV-Import: lokale Testtabelle mit UNIQUE-Spalte erstellen; passende Kopfzeile importieren. Ein Duplikat provozieren und atomaren Rollback prüfen.
+- Benchmark: `python -m cryopgsql.benchmark --rows 10000 --repeats 5`. Abfragepläne und Messwerte vergleichen; keine garantierte Beschleunigung.
+- Freigabe: ApprovalQueue.propose, review und approve(confirmed=True) auf frischer Demo-Verbindung verwenden. DELETE bleibt auch nach Freigabe gesperrt.
+- Plugins: vertrauenswürdiges Plugin mit API-Version 1 registrieren, aufrufen, deregistrieren; Start-/Stop-Ereignisse prüfen. Kein fremder Python-Code ohne Prüfung.
+- Recovery: simulierten WAL-Endschaden in test_wave05.py nachvollziehen; keinen Stromausfalltest daraus ableiten.
+- Paket: unsigned DEB auf Debian/Ubuntu mit install/build-deb.sh bauen, mit dpkg-deb --info prüfen und in ein temporäres Verzeichnis entpacken. Keine signierte Freigabe.
