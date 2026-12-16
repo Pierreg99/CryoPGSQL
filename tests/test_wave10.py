@@ -27,4 +27,4 @@ class Wave10Tests(unittest.TestCase):
         for raw in [b'{"sql":"SELECT 1","sql":"SELECT 2"}',b'{"params":[NaN]}',b'{"params":[Infinity]}',b'{"params":[-Infinity]}']:
             with self.subTest(raw=raw),self.assertRaises(ValueError): strict_json(raw)
     def test_mariadb_formatter(self):
-        self.assertEqual(format_sql("SELECT name FROM projects WHERE id=?","mariadb"),"SELECT `name`\nFROM `projects`\nWHERE `id` = ?;")
+        self.assertEqual(format_sql("SELECT name FROM projects WHERE id=?","mariadb"),"SELECT `name`\nFROM `projects`\nWHERE `id` = %s;")

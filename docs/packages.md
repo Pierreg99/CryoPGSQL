@@ -12,3 +12,6 @@ Verified Wave 10 CI run [49718957599](https://github.com/Pierreg99/SQL-OM/action
 The archive links are subject to GitHub permissions and seven-day expiration. The new manual Stage reviewed package preview workflow can create an unpublished draft prerelease, after verifying the successful exact run, archive hashes, and each enclosed package's build record and file hash. It cannot publish a production release and refuses an existing release. The workflow must be available on the default branch and manually dispatched; it has not been executed. No tag or release was created by this wave. Owner license and security approval remain mandatory before publication.
 
 Wave 11 package archives are not promoted as a complete set because its security audit step failed and some jobs were still running at inspection.
+
+## Security hold (Wave 12 continuation)
+Wave 12 CI audit reported PYSEC-2026-217 / CVE-2026-44172 against optional mariadb 1.1.12. Historical archives remain test-only, not production-approved. Do not publish the older draft or promote any current package set until a clean audit and explicit approval. Native MariaDB binding is quarantined in the continuation branch; compatibility route pending live verification.

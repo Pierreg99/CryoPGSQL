@@ -11,7 +11,7 @@ class Connector:
 REGISTRY = {
     "postgresql": Connector("psycopg", "psycopg"),
     "mysql": Connector("mysql.connector", "mysql-connector-python"),
-    "mariadb": Connector("mariadb", "mariadb"),
+    "mariadb": Connector("mysql.connector", "mysql-connector-python"),  # compatibility route; native binding quarantined
     "sqlite": Connector("sqlite3", "stdlib"),
     "sqlserver": Connector("pyodbc", "pyodbc"),
     "oracle": Connector("oracledb", "oracledb"),

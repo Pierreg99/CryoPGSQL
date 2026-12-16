@@ -26,6 +26,10 @@ jobs:
             gh api "repos/$GITHUB_REPOSITORY/actions/artifacts/$id/zip" > "preview/$name.zip"
           done
           python release/verify_preview.py preview release/preview-wave10.json
+      - name: Enforce security hold
+        run: |
+          echo 'Preview staging blocked: PYSEC-2026-217 remediation and owner review pending.'
+          exit 1
       - name: Create unsigned draft prerelease only
         env:
           GH_TOKEN: ${{ github.token }}
