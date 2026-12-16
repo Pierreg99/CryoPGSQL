@@ -27,3 +27,6 @@ Compare format_sql for sqlite/postgresql/mysql/duckdb using the restricted SELEC
 
 ## Wave 07
 Explore the native Tk desktop with a local demo query. Compare PostgreSQL server-side read-only transactions with SQLite authorization. Review reader/analyst endpoint permissions, certificate verification, and the child-process WAL recovery tests. Plugin checksums are not signatures. Use disposable fixtures only.
+
+## Wave 08
+Build the Android debug app and inspect its offline demo filters; compare the platform SQLite API with Python SQLite. Explore reviewed marketplace metadata and tamper rejection. Use the disposable MySQL test to observe server-side transaction protection. Build and inspect unsigned RPM artifacts only in a test environment. See docs/wave-08.md for evidence gates.
