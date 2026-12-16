@@ -10,6 +10,18 @@ from .core import demo, query
 from .agents import advise
 from .roles import RoleTokens
 
+def strict_json(raw):
+    def pairs(items):
+        result={}
+        for key,value in items:
+            if key in result:
+                raise ValueError("Duplicate JSON key")
+            result[key]=value
+        return result
+    def invalid(value):
+        raise ValueError("Nonfinite JSON constant")
+    return json.loads(raw,object_pairs_hook=pairs,parse_constant=invalid)
+
 def make_handler(token):
     return make_role_handler({token:"reader"})
 
@@ -44,7 +56,10 @@ def make_role_handler(tokens):
                 length=int(self.headers.get("Content-Length","0"))
                 if not 0<length<=20000:
                     return self.reply(413,{"error":"Body budget"})
-                data=json.loads(self.rfile.read(length))
+                raw=self.rfile.read(length)
+                if len(raw)!=length:
+                    raise ValueError("Incomplete body")
+                data=strict_json(raw)
                 params=data.get("params",[])
                 if not isinstance(params,list) or len(params)>128 or any(
                     type(v) not in (str,int,float,type(None))
@@ -56,7 +71,7 @@ def make_role_handler(tokens):
                 with closing(demo()) as conn:
                     result=asdict(query(conn,data["sql"],params)) if self.path=="/v1/query" else advise(conn,data["sql"],params)
                 self.reply(200,result)
-            except (ValueError,TypeError,KeyError,AttributeError,OverflowError,sqlite3.Error):
+            except (ValueError,TypeError,KeyError,AttributeError,OverflowError,RecursionError,sqlite3.Error):
                 self.reply(400,{"error":"Invalid or unauthorized SQL"})
     return Handler
 
